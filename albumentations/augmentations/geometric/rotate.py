@@ -752,14 +752,17 @@ class SafeRotate(Affine):
         new_w = int(height * abs_sin + width * abs_cos)
         new_h = int(height * abs_cos + width * abs_sin)
 
-        # Adjust the rotation matrix to take into account the new size
-        rotation_mat[0, 2] += new_w / 2 - center[0]
-        rotation_mat[1, 2] += new_h / 2 - center[1]
-
         scale_x = width / new_w
         scale_y = height / new_h
 
-        scale_mat = np.array([[scale_x, 0, 0], [0, scale_y, 0], [0, 0, 1]])
+        # Scale about the rotation center. Pixel centers and box edges differ by half a pixel.
+        scale_mat = np.array(
+            [
+                [scale_x, 0, (1 - scale_x) * center[0]],
+                [0, scale_y, (1 - scale_y) * center[1]],
+                [0, 0, 1],
+            ],
+        )
 
         # Combine rotation and scaling
         matrix = scale_mat @ np.vstack([rotation_mat, [0, 0, 1]])

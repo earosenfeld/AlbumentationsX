@@ -1608,6 +1608,20 @@ def test_shift_scale_rotate_uses_keep_ratio_true_without_warning() -> None:
     assert caught == []
 
 
+def test_safe_rotate_zero_degrees_preserves_pixels_and_keypoints() -> None:
+    image = np.arange(6 * 9, dtype=np.uint8).reshape(6, 9, 1)
+    keypoints = np.array([[2, 3]], dtype=np.float32)
+    transform = A.Compose(
+        [A.SafeRotate(angle_range=(0, 0), p=1)],
+        keypoint_params=A.KeypointParams(coord_format="xy"),
+    )
+
+    result = transform(image=image, keypoints=keypoints)
+
+    np.testing.assert_array_equal(result["image"], image)
+    np.testing.assert_array_equal(result["keypoints"], keypoints)
+
+
 @pytest.mark.parametrize(
     ["angle", "targets", "expected"],
     [
@@ -1659,22 +1673,22 @@ def test_shift_scale_rotate_uses_keep_ratio_true_without_warning() -> None:
                     ],
                 ],
                 "keypoints": [
-                    [16.455339431762695, 0.35640794038772583, 351.9260559082031, 0.0],
+                    [15.955339, -0.143592, 351.9260559082031, 0.0],
                     [
-                        199.61117553710938,
-                        26.338354110717773,
+                        199.111176,
+                        25.838354,
                         1.9260603189468384,
                         8.149533,
                     ],
                     [
-                        183.54466247558594,
-                        99.64359283447266,
+                        183.044662,
+                        99.143593,
                         11.92605972290039,
                         16.317757,
                     ],
                     [
-                        0.3888263702392578,
-                        73.6616439819336,
+                        -0.111174,
+                        73.161644,
                         21.92605972290039,
                         24.476635,
                     ],
@@ -1723,22 +1737,22 @@ def test_shift_scale_rotate_uses_keep_ratio_true_without_warning() -> None:
                     ],
                 ],
                 "keypoints": [
-                    [0.3888259530067444, 26.338354110717773, 8.073939323425293, 0.0],
+                    [-0.111174, 25.838354, 8.073939323425293, 0.0],
                     [
-                        183.54466247558594,
-                        0.35640716552734375,
+                        183.044662,
+                        -0.143592,
                         18.073938369750977,
                         8.149533,
                     ],
                     [
-                        199.61117553710938,
-                        73.6616439819336,
+                        199.111176,
+                        73.161644,
                         28.073936462402344,
                         16.317757,
                     ],
                     [
-                        16.455339431762695,
-                        99.64359283447266,
+                        15.955339,
+                        99.143593,
                         38.073936462402344,
                         24.476635,
                     ],
